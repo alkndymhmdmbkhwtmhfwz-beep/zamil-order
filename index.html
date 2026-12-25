@@ -311,7 +311,6 @@
   <div class="card" id="historyCard"></div>
 </div>
 
-<!-- Order Details Modal -->
 <div class="modal-overlay" id="orderModal">
   <div class="modal">
     <h3 id="modalTitle">تأكيد الطلب</h3>
@@ -343,9 +342,26 @@ const codes = {
   1900204576:800, 1850433722:800, 4210634454:800, 2872694221:800, 2624597417:800
 };
 
-let bal = +localStorage.getItem('bal') || 0;
-let used = JSON.parse(localStorage.getItem('used') || '[]');
-let historyList = JSON.parse(localStorage.getItem('orders_history') || '[]');
+const memStore = {};
+function storageGet(k, fallback) {
+  try {
+    const v = localStorage.getItem(k);
+    return v === null ? fallback : v;
+  } catch (_) {
+    return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : fallback;
+  }
+}
+function storageSet(k, v) {
+  try {
+    localStorage.setItem(k, String(v));
+  } catch (_) {
+    memStore[k] = String(v);
+  }
+}
+
+let bal = +storageGet('bal', '0') || 0;
+let used = JSON.parse(storageGet('used', '[]'));
+let historyList = JSON.parse(storageGet('orders_history', '[]'));
 let selectedPkgIndex = null;
 let toastTimer = null;
 
@@ -359,7 +375,7 @@ function notify(msg, type = 'success') {
 
 function show() {
   document.getElementById('bal').textContent = bal;
-  localStorage.setItem('bal', bal);
+  storageSet('bal', bal);
 }
 
 function renderPackages() {
@@ -435,19 +451,22 @@ function confirmOrder() {
   const now = new Date();
   const dateStr = now.toLocaleDateString('ar-SA', { year: 'numeric', month: 'short', day: 'numeric' });
   historyList.unshift({ name: n, price: p, date: dateStr, occasion: custOccasion });
-  localStorage.setItem('orders_history', JSON.stringify(historyList));
+  storageSet('orders_history', JSON.stringify(historyList));
   renderHistory();
 
-  let msg = `طلب جديد من تطبيق اطلب زاملك:%0A- الباقة: ${n}%0A- السعر: ${p} ريال سعودي%0A- الرصيد المتبقي: ${bal} ريال سعودي`;
-  if (custName) msg += `%0A- الاسم/القبيلة: ${custName}`;
-  if (custOccasion) msg += `%0A- المناسبة: ${custOccasion}`;
-  if (custNotes) msg += `%0A- ملاحظات: ${custNotes}`;
+  const lines = [
+    'طلب جديد من تطبيق اطلب زاملك:',
+    '- الباقة: ' + n,
+    '- السعر: ' + p + ' ريال سعودي',
+    '- الرصيد المتبقي: ' + bal + ' ريال سعودي'
+  ];
+  if (custName) lines.push('- الاسم/القبيلة: ' + custName);
+  if (custOccasion) lines.push('- المناسبة: ' + custOccasion);
+  if (custNotes) lines.push('- ملاحظات: ' + custNotes);
 
   closeModal();
   notify('تم خصم المبلغ وجاري تحويلك إلى واتساب ✅', 'success');
-  setTimeout(() => {
-    window.location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(decodeURIComponent(msg));
-  }, 600);
+  setTimeout(() => { wa(lines.join('\n')); }, 600);
 }
 
 function hash(s) {
@@ -476,7 +495,7 @@ function redeem() {
     return;
   }
   used.push(h);
-  localStorage.setItem('used', JSON.stringify(used));
+  storageSet('used', JSON.stringify(used));
   bal += codes[h];
   show();
   input.value = '';
