@@ -1,44 +1,495 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a2e26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="اطلب زاملك">
 <title>اطلب زاملك</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-body{background:#0a2e26;color:#fff;font-family:Arial;margin:0;padding:18px;text-align:center}
-h1{color:#f5d78e}.bal{background:#123f36;border:2px solid #f5d78e;border-radius:16px;padding:16px;font-size:22px}
-.card{background:#123f36;border:1px solid #f5d78e;border-radius:16px;padding:16px;margin:14px 0}
-.price{color:#f5d78e;font-size:26px;font-weight:bold}
-button{background:#f5d78e;color:#0a2e26;border:0;border-radius:24px;padding:12px 26px;font-size:17px;font-weight:bold;width:100%}
-input{width:90%;padding:12px;border-radius:12px;border:0;font-size:16px;text-align:center;margin:8px 0}
-</style></head><body>
-<h1>🎙️ اطلب زاملك</h1>
-<div class="bal">💰 رصيدك: <b id="bal">0</b> ريال سعودي</div>
-<div id="pkgs"></div>
-<div class="card"><h3>شحن الرصيد</h3>
-<p>حوّل المبلغ، وبعدها بيرسلك كود الشحن واتساب</p>
-<button onclick="charge()">📲 اطلب شحن واتساب</button>
-<input id="code" placeholder="ادخل كود الشحن هنا">
-<button onclick="redeem()">تفعيل الكود</button></div>
+  :root {
+    --bg: #07221c;
+    --bg-light: #0d362d;
+    --card: #113e34;
+    --gold: #f5d78e;
+    --gold-dark: #d4af37;
+    --text: #f8faf9;
+    --muted: #b8d0c9;
+    --danger: #ff7b7b;
+    --success: #5ce6a0;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: linear-gradient(180deg, var(--bg) 0%, #051713 100%);
+    color: var(--text);
+    font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+    margin: 0;
+    padding: 16px 14px 40px;
+    min-height: 100vh;
+    text-align: center;
+  }
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  header {
+    padding: 10px 0 18px;
+  }
+  header h1 {
+    color: var(--gold);
+    font-size: 28px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: 0.3px;
+  }
+  header p {
+    color: var(--muted);
+    margin: 4px 0 0;
+    font-size: 14px;
+  }
+  .bal-card {
+    background: linear-gradient(135deg, #164e41 0%, #0d332b 100%);
+    border: 1.5px solid var(--gold);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    margin-bottom: 20px;
+  }
+  .bal-label {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .bal-amount {
+    font-size: 34px;
+    font-weight: 800;
+    color: var(--gold);
+    line-height: 1.2;
+  }
+  .bal-amount span {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .section-title {
+    text-align: right;
+    color: var(--gold);
+    font-size: 17px;
+    font-weight: 700;
+    margin: 22px 4px 10px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(245, 215, 142, 0.35);
+    border-radius: 18px;
+    padding: 18px 16px;
+    margin: 12px 0;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .card:hover {
+    border-color: var(--gold);
+  }
+  .card h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .card p.desc {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .price {
+    color: var(--gold);
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 14px;
+  }
+  .price small {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  button {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+    color: #07221c;
+    border: none;
+    border-radius: 14px;
+    padding: 12px 20px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    width: 100%;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(245, 215, 142, 0.2);
+    transition: transform 0.12s ease, opacity 0.12s ease;
+  }
+  button:active {
+    transform: scale(0.98);
+    opacity: 0.92;
+  }
+  button.secondary {
+    background: transparent;
+    color: var(--gold);
+    border: 1.5px solid var(--gold);
+    box-shadow: none;
+    margin-bottom: 12px;
+  }
+  input, textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(245, 215, 142, 0.3);
+    background: rgba(7, 34, 28, 0.85);
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    text-align: center;
+    margin: 6px 0 10px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus, textarea:focus {
+    border-color: var(--gold);
+  }
+  textarea {
+    text-align: right;
+    resize: vertical;
+    min-height: 75px;
+  }
+  .history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 13.5px;
+    text-align: right;
+  }
+  .history-item:last-child {
+    border-bottom: none;
+  }
+  .history-date {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .history-price {
+    color: var(--gold);
+    font-weight: 700;
+    white-space: nowrap;
+    margin-right: 10px;
+  }
+  .toast {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    background: #143f35;
+    color: #fff;
+    border: 1.5px solid var(--gold);
+    padding: 12px 20px;
+    border-radius: 14px;
+    font-size: 14.5px;
+    font-weight: 700;
+    z-index: 9999;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    max-width: 90%;
+    text-align: center;
+  }
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+  .toast.error {
+    border-color: var(--danger);
+    color: #ffd6d6;
+  }
+  .toast.success {
+    border-color: var(--success);
+    color: #d6ffea;
+  }
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+  }
+  .modal-overlay.open {
+    display: flex;
+  }
+  .modal {
+    background: var(--bg-light);
+    border: 1.5px solid var(--gold);
+    border-radius: 20px;
+    padding: 20px;
+    width: 100%;
+    max-width: 420px;
+    text-align: right;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+  }
+  .modal h3 {
+    margin: 0 0 6px;
+    color: var(--gold);
+    font-size: 20px;
+  }
+  .modal .modal-sub {
+    color: var(--muted);
+    font-size: 13.5px;
+    margin: 0 0 14px;
+  }
+  .modal label {
+    font-size: 13px;
+    color: var(--gold);
+    font-weight: 600;
+    display: block;
+    margin-top: 6px;
+  }
+  .modal input {
+    text-align: right;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .modal-actions button.cancel {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    box-shadow: none;
+    width: 40%;
+  }
+  .empty-history {
+    color: var(--muted);
+    font-size: 13.5px;
+    padding: 8px 0;
+  }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<div class="container">
+  <header>
+    <h1>🎙️ اطلب زاملك</h1>
+    <p>اختر الباقة المناسبة واطلب زاملك بكل سهولة</p>
+  </header>
+
+  <div class="bal-card">
+    <div class="bal-label">💰 رصيدك الحالي</div>
+    <div class="bal-amount"><b id="bal">0</b> <span>ريال سعودي</span></div>
+  </div>
+
+  <div class="section-title">الباقات المتاحة</div>
+  <div id="pkgs"></div>
+
+  <div class="section-title">شحن الرصيد</div>
+  <div class="card">
+    <p class="desc">حوّل المبلغ، وبعدها يصلك كود الشحن عبر واتساب لتفعيله مباشرة في التطبيق.</p>
+    <button class="secondary" onclick="charge()">📲 اطلب كود شحن عبر واتساب</button>
+    <input id="code" type="text" placeholder="أدخل كود الشحن هنا" autocomplete="off">
+    <button onclick="redeem()">تفعيل الكود</button>
+  </div>
+
+  <div class="section-title">سجل طلباتك السابقة</div>
+  <div class="card" id="historyCard"></div>
+</div>
+
+<!-- Order Details Modal -->
+<div class="modal-overlay" id="orderModal">
+  <div class="modal">
+    <h3 id="modalTitle">تأكيد الطلب</h3>
+    <p class="modal-sub" id="modalSub"></p>
+    <label for="custName">الاسم أو القبيلة (اختياري)</label>
+    <input id="custName" type="text" placeholder="مثال: أبو محمد / قبيلة...">
+    <label for="custOccasion">المناسبة (اختياري)</label>
+    <input id="custOccasion" type="text" placeholder="مثال: زواج، تخرج، استقبال...">
+    <label for="custNotes">تفاصيل إضافية (اختياري)</label>
+    <textarea id="custNotes" placeholder="اكتب أي ملاحظات أو كلمات تود ذكرها في الزامل..."></textarea>
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeModal()">إلغاء</button>
+      <button onclick="confirmOrder()">تأكيد وإرسال الطلب</button>
+    </div>
+  </div>
+</div>
+
 <script>
-const WA='967776644023';
-const pkgs=[['زامل مكتوب فقط',100],['مكتوب + تلحين صوت',400],['كامل: كلمات + تلحين + تصميم فيديو',800]];
-const codes={1332154465:100,1636810986:100,2683736255:100,4281131025:100,2664258268:100,2965457330:400,1716950875:400,1017318366:400,3364547240:400,3490126072:400,1900204576:800,1850433722:800,4210634454:800,2872694221:800,2624597417:800};
-let bal=+localStorage.getItem('bal')||0;
-let used=JSON.parse(localStorage.getItem('used')||'[]');
-function show(){document.getElementById('bal').textContent=bal;localStorage.setItem('bal',bal)}
-document.getElementById('pkgs').innerHTML=pkgs.map((p,i)=>
-`<div class="card"><h3>${p[0]}</h3><div class="price">${p[1]} سعودي</div><br>
-<button onclick="order(${i})">اطلب الآن</button></div>`).join('');
-function wa(t){location.href='https://wa.me/'+WA+'?text='+encodeURIComponent(t)}
-function charge(){wa('السلام عليكم، أبغى أشحن رصيد في التطبيق')}
-function order(i){const[n,p]=pkgs[i];
- if(bal<p){alert('رصيدك ما يكفي، اشحن أول');charge();return}
- bal-=p;show();
- wa('طلب جديد: '+n+' بسعر '+p+' سعودي، وانخصم من رصيدي. باقي رصيدي '+bal)}
-function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h}
-function redeem(){const c=document.getElementById('code').value.trim().toUpperCase();
- const h=hash(c);
- if(!codes[h]){alert('الكود غلط');return}
- if(used.includes(h)){alert('الكود مستخدم من قبل');return}
- used.push(h);localStorage.setItem('used',JSON.stringify(used));
- bal+=codes[h];show();alert('تم الشحن ✅ رصيدك الآن '+bal)}
+const WA = '967776644023';
+const pkgs = [
+  ['زامل مكتوب فقط', 100, 'كلمات زامل مخصصة ومكتوبة بعناية حسب مناسبتك.'],
+  ['مكتوب + تلحين صوت', 400, 'كلمات مخصصة مع لحن وأداء صوتي احترافي.'],
+  ['كامل: كلمات + تلحين + تصميم فيديو', 800, 'إنتاج متكامل يشمل الكلمات والتلحين ومونتاج فيديو احترافي.']
+];
+
+const codes = {
+  1332154465:100, 1636810986:100, 2683736255:100, 4281131025:100, 2664258268:100,
+  2965457330:400, 1716950875:400, 1017318366:400, 3364547240:400, 3490126072:400,
+  1900204576:800, 1850433722:800, 4210634454:800, 2872694221:800, 2624597417:800
+};
+
+let bal = +localStorage.getItem('bal') || 0;
+let used = JSON.parse(localStorage.getItem('used') || '[]');
+let historyList = JSON.parse(localStorage.getItem('orders_history') || '[]');
+let selectedPkgIndex = null;
+let toastTimer = null;
+
+function notify(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.classList.remove('show'); }, 3200);
+}
+
+function show() {
+  document.getElementById('bal').textContent = bal;
+  localStorage.setItem('bal', bal);
+}
+
+function renderPackages() {
+  document.getElementById('pkgs').innerHTML = pkgs.map((p, i) => `
+    <div class="card">
+      <h3>${p[0]}</h3>
+      <p class="desc">${p[2]}</p>
+      <div class="price">${p[1]} <small>ريال سعودي</small></div>
+      <button onclick="openOrder(${i})">اطلب الآن</button>
+    </div>
+  `).join('');
+}
+
+function renderHistory() {
+  const box = document.getElementById('historyCard');
+  if (!historyList.length) {
+    box.innerHTML = '<div class="empty-history">لا توجد طلبات مسجلة بعد.</div>';
+    return;
+  }
+  box.innerHTML = historyList.slice(0, 10).map(item => `
+    <div class="history-item">
+      <div>
+        <div><strong>${item.name}</strong></div>
+        <div class="history-date">${item.date}${item.occasion ? ' • ' + item.occasion : ''}</div>
+      </div>
+      <div class="history-price">${item.price} ر.س</div>
+    </div>
+  `).join('');
+}
+
+function wa(t) {
+  window.location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(t);
+}
+
+function charge() {
+  wa('السلام عليكم، أبغى أشحن رصيد في تطبيق اطلب زاملك');
+}
+
+function openOrder(i) {
+  const [n, p] = pkgs[i];
+  if (bal < p) {
+    notify('رصيدك غير كافٍ، يرجى شحن الرصيد أولاً', 'error');
+    setTimeout(charge, 1200);
+    return;
+  }
+  selectedPkgIndex = i;
+  document.getElementById('modalTitle').textContent = n;
+  document.getElementById('modalSub').textContent = `سيتم خصم ${p} ريال سعودي من رصيدك الحالي (${bal} ر.س).`;
+  document.getElementById('orderModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('orderModal').classList.remove('open');
+  selectedPkgIndex = null;
+}
+
+function confirmOrder() {
+  if (selectedPkgIndex === null) return;
+  const [n, p] = pkgs[selectedPkgIndex];
+  const custName = document.getElementById('custName').value.trim();
+  const custOccasion = document.getElementById('custOccasion').value.trim();
+  const custNotes = document.getElementById('custNotes').value.trim();
+
+  if (bal < p) {
+    notify('رصيدك غير كافٍ', 'error');
+    closeModal();
+    return;
+  }
+
+  bal -= p;
+  show();
+
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('ar-SA', { year: 'numeric', month: 'short', day: 'numeric' });
+  historyList.unshift({ name: n, price: p, date: dateStr, occasion: custOccasion });
+  localStorage.setItem('orders_history', JSON.stringify(historyList));
+  renderHistory();
+
+  let msg = `طلب جديد من تطبيق اطلب زاملك:%0A- الباقة: ${n}%0A- السعر: ${p} ريال سعودي%0A- الرصيد المتبقي: ${bal} ريال سعودي`;
+  if (custName) msg += `%0A- الاسم/القبيلة: ${custName}`;
+  if (custOccasion) msg += `%0A- المناسبة: ${custOccasion}`;
+  if (custNotes) msg += `%0A- ملاحظات: ${custNotes}`;
+
+  closeModal();
+  notify('تم خصم المبلغ وجاري تحويلك إلى واتساب ✅', 'success');
+  setTimeout(() => {
+    window.location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(decodeURIComponent(msg));
+  }, 600);
+}
+
+function hash(s) {
+  let h = 2166136261;
+  for (const c of s) {
+    h ^= c.charCodeAt(0);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h;
+}
+
+function redeem() {
+  const input = document.getElementById('code');
+  const c = input.value.trim().toUpperCase();
+  if (!c) {
+    notify('الرجاء إدخال كود الشحن أولاً', 'error');
+    return;
+  }
+  const h = hash(c);
+  if (!codes[h]) {
+    notify('الكود غير صحيح، تأكد منه وحاول مرة أخرى', 'error');
+    return;
+  }
+  if (used.includes(h)) {
+    notify('هذا الكود مستخدم من قبل', 'error');
+    return;
+  }
+  used.push(h);
+  localStorage.setItem('used', JSON.stringify(used));
+  bal += codes[h];
+  show();
+  input.value = '';
+  notify(`تم الشحن بنجاح ✅ رصيدك الآن ${bal} ريال سعودي`, 'success');
+}
+
+document.getElementById('orderModal').addEventListener('click', (e) => {
+  if (e.target.id === 'orderModal') closeModal();
+});
+
+renderPackages();
+renderHistory();
 show();
-</script></body></html>
+</script>
+</body>
+</html>
